@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Local shop</title>
+<form>
+  <input id="user-name" data-test="username" placeholder="Username">
+  <input id="password" data-test="password" type="password" placeholder="Password">
+  <button id="login-button" type="submit">Login</button>
+  <div data-test="error" role="alert" hidden></div>
+</form>
+<section hidden>
+  <h1>Products</h1>
+  Backpack <button id="add">Add to cart</button>
+  <output>Cart: 0</output>
+</section>
+<script>
+const find = selector => document.querySelector(selector);
+function inventory() {
+  find('form').hidden = true;
+  find('section').hidden = false;
+}
+if (location.pathname.endsWith('/inventory')) inventory();
+find('#add').onclick = () => find('output').textContent = 'Cart: 1';
+find('form').onsubmit = event => {
+  event.preventDefault();
+  const user = find('#user-name').value;
+  const pass = find('#password').value;
+  const error = find('[role=alert]');
+  error.hidden = false;
+  if (!user && !pass) error.textContent = 'Both credentials required';
+  else if (!user) error.textContent = 'Username is required';
+  else if (!pass) error.textContent = 'Password is required';
+  else if (user === 'locked_out_user') error.textContent = 'Account locked';
+  else if (user !== 'standard_user') error.textContent = 'Unknown user';
+  else if (pass !== 'secret_sauce') error.textContent = 'Password mismatch';
+  else {
+    history.pushState(null, '', '/inventory.html');
+    inventory();
+  }
+};
+</script>

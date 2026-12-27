@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山湖酒店 · 客房预订</title>
+<style>
+* { box-sizing:border-box }
+body { background:#eff4f1; color:#153f38; font:16px/1.5 system-ui; margin:5vh auto; max-width:540px; padding:16px }
+main { background:white; border-radius:18px; padding:28px; box-shadow:0 12px 38px #183f3814 }
+h1 { margin:0 0 20px }
+form, section { display:grid; gap:14px }
+section { grid-template-columns:repeat(2,minmax(0,1fr)) }
+input, select, button { width:100%; padding:10px; font:inherit; border:1px solid #bccfc9; border-radius:8px; margin-top:4px }
+button { background:#136454; color:white; cursor:pointer }
+#name-error { color:#ad3623 }
+output { font-weight:bold }
+</style>
+<main>
+<h1>山湖酒店 · 客房预订</h1>
+<form>
+<label>房型<select id="room-type">
+<option value="大床房" data-rate="398">大床房 · ¥398 / 晚</option>
+<option value="双床房" data-rate="458">双床房 · ¥458 / 晚</option>
+</select></label>
+<section>
+<label>入住日期<input type="date" id="checkin"></label>
+<label>离店日期<input type="date" id="checkout"></label>
+</section>
+<label>住客姓名<input id="guest-name"><span role="alert" id="name-error"></span></label>
+<label>手机号<input type="tel" id="phone"></label>
+<button id="submit-booking">提交预订</button>
+<output id="booking-result"></output>
+</form>
+</main>
+<script>
+const field = id => document.getElementById(id)
+document.querySelector('form').onsubmit = event => {
+  event.preventDefault()
+  const result = field('booking-result'), error = field('name-error')
+  result.textContent = error.textContent = ''
+  if (!field('guest-name').value.trim()) {
+    error.textContent = '住客姓名必填'
+    return
+  }
+  const start = field('checkin'), end = field('checkout'), room = field('room-type')
+  const nights = (end.valueAsNumber - start.valueAsNumber) / 86400000
+  if (!(nights > 0)) {
+    result.textContent = '离店日期须晚于入住日期'
+    return
+  }
+  result.textContent = ['预订成功', room.value, start.value, '至', end.value,
+                        '总价 ¥' + nights * room.selectedOptions[0].dataset.rate].join(' ')
+}
+</script>
+</html>
